@@ -1,0 +1,142 @@
+/* ===== HERO SECTION ===== */
+
+.heroBackground {
+  position: relative;
+  background-color: #0a0a0a;
+  overflow: hidden;
+}
+
+/* Grille de repérage - coins */
+.heroBackground::before,
+.heroBackground::after {
+  content: '';
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  border-color: rgba(229, 226, 220, 0.25);
+  pointer-events: none;
+  z-index: 10;
+}
+
+.heroBackground::before {
+  top: 24px;
+  left: 24px;
+  border-top: 1px solid;
+  border-left: 1px solid;
+}
+
+.heroBackground::after {
+  top: 24px;
+  right: 24px;
+  border-top: 1px solid;
+  border-right: 1px solid;
+}
+
+.heroBackgroundBottomLeft,
+.heroBackgroundBottomRight {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  border-color: rgba(229, 226, 220, 0.25);
+  pointer-events: none;
+  z-index: 10;
+}
+
+.heroBackgroundBottomLeft {
+  bottom: 24px;
+  left: 24px;
+  border-bottom: 1px solid;
+  border-left: 1px solid;
+}
+
+.heroBackgroundBottomRight {
+  bottom: 24px;
+  right: 24px;
+  border-bottom: 1px solid;
+  border-right: 1px solid;
+}
+
+/* ===== PARTICULES ===== */
+
+@keyframes floatUp {
+  0% {
+    transform: translateY(0) translateX(0);
+    opacity: 0;
+  }
+  5% {
+    opacity: 0.6;
+  }
+  95% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: translateY(-100vh) translateX(15px);
+    opacity: 0;
+  }
+}
+
+.particle {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.35);
+  border-radius: 50%;
+  animation: floatUp linear infinite;
+}
+
+/* ===== ANIMATIONS ENTRÉE ===== */
+
+@keyframes fadeInUp {
+  0% {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.fadeInUp {
+  animation: fadeInUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.fadeInUpDelay1 {
+  animation: fadeInUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards;
+  opacity: 0;
+}
+
+.fadeInUpDelay2 {
+  animation: fadeInUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.3s forwards;
+  opacity: 0;
+}
+
+/* ===== CARDS OFFSET ===== */
+
+.cardOffset1 {
+  margin-top: 0;
+}
+
+.cardOffset2 {
+  margin-top: 32px;
+}
+
+.cardOffset3 {
+  margin-top: 64px;
+}
+
+@media (max-width: 1023px) {
+  .cardOffset1,
+  .cardOffset2,
+  .cardOffset3 {
+    margin-top: 0;
+  }
+}
+
+/* ===== HEADER SCROLL ===== */
+
+.headerScrolled {
+  background-color: var(--color-polar-surface);
+  border-bottom: 1px solid var(--color-polar-border);
+  backdrop-filter: blur(8px);
+}

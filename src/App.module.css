@@ -12,6 +12,11 @@
   padding-bottom: calc(58px + env(safe-area-inset-bottom, 0px));
 }
 
+.landingContent {
+  padding-bottom: 0 !important;
+  padding-left: 0 !important;
+}
+
 @media (min-width: 1024px) {
   .content {
     padding-bottom: 0;
