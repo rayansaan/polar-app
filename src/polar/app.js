@@ -48,7 +48,7 @@ function catalog(search) {
 function detail(key) {
   const film = films[key];
   view('detail','<header class="top"><a class="navlink" href="#accueil">‹ Accueil</a></header><div class="hero"><h1>'+film.name+'</h1><p>'+film.year+' • '+film.duration+' • Denis Villeneuve</p></div><button class="watch"></button><nav class="tabs" aria-label="Rubriques du film"></nav><div class="body"></div>');
-  app.querySelector('.hero').style.backgroundImage='linear-gradient(180deg,transparent 28%,#0a0a0a),url("'+art(key==='dune'?'poster':'blade')+'")';
+  app.querySelector('.hero').style.backgroundImage='linear-gradient(180deg,transparent 25%,#f8f8f8 98%),url("'+art(key==='dune'?'poster':'blade')+'")';
   const tabs=app.querySelector('.tabs'), content=app.querySelector('.body');
   function select(name) {
     detailTab=name;
@@ -74,30 +74,67 @@ function oeuvre(key,index) {
     const b=document.createElement('button');b.className='shot';b.setAttribute('aria-label',scene[0]);
     b.innerHTML='<img draggable="false" alt="" src="'+frame(key,i)+'">';b.onclick=()=>change(i);stage.insertBefore(b,rail);return b;
   });
-  function change(next) {
-    index=Math.max(0,Math.min(next,shots.length-1));
-    history.replaceState(null,'','#oeuvre/'+key+'/'+index);
-    shots.forEach((b,i)=>{
-      const d=i-index, distance=Math.abs(d), visible=distance<=2;
-      const size=distance===0?[296,124]:distance===1?[240,100]:[96,40];
-      const y=[0,46,152,282,388][d+2] ?? (d<0?-50:440);
-      b.style.setProperty('--y',y/428*100+'%');b.style.setProperty('--w',size[0]/370*100+'%');b.style.setProperty('--h',size[1]/428*100+'%');
-      b.style.setProperty('--o',visible?1:0);b.style.setProperty('--tone',distance?'grayscale(.85) sepia(.24) brightness(.77)':'none');
-      b.disabled=!visible;b.setAttribute('aria-current',i===index?'true':'false');
+  // Geometry of the five visible frames in the 370 × 428 Figma stage.
+  const positions = [[-50,96,40],[0,96,40],[46,240,100],[152,296,124],[282,240,100],[388,96,40],[440,96,40]];
+  const clamp = value => Math.max(0, Math.min(value, shots.length - 1));
+  function paint(position) {
+    shots.forEach((shot, i) => {
+      const offset = i - position;
+      const slot = Math.max(0, Math.min(6, offset + 3));
+      const lower = positions[Math.floor(slot)], upper = positions[Math.ceil(slot)];
+      const [y, width, height] = lower.map((value, k) => value + (upper[k] - value) * (slot % 1));
+      const distance = Math.abs(offset), tone = Math.min(1, distance);
+      shot.style.setProperty('--y', y / 428 * 100 + '%');
+      shot.style.setProperty('--w', width / 370 * 100 + '%');
+      shot.style.setProperty('--h', height / 428 * 100 + '%');
+      shot.style.setProperty('--o', Math.max(0, Math.min(1, 3 - distance)));
+      shot.style.setProperty('--tone', 'grayscale('+(.85*tone)+') sepia('+(.24*tone)+') brightness('+(1-.23*tone)+')');
+      shot.disabled = distance >= 3;
+      shot.setAttribute('aria-current', String(i === index));
     });
+  }
+  function change(next) {
+    index = clamp(next);
+    history.replaceState(null, '', '#oeuvre/'+key+'/'+index);
+    paint(index);
     const scene=film.scenes[index];
     rail.querySelector('output').textContent=sceneLabel(scene,index);
     app.querySelector('.sheet h2').textContent=scene[0];app.querySelector('.sheet p').textContent=scene[2] || 'Ce plan n’a pas encore d’analyse.';
-    const buttons=app.querySelectorAll('.scene-tools button'); if(buttons.length){buttons[0].disabled=index===0;buttons[1].disabled=index===shots.length-1;buttons[2].textContent=hasItem('archives',key+'/'+index)?'Retirer des archives':'Archiver';}
   }
   const [start,end]=rail.querySelectorAll('button');start.onclick=()=>change(0);end.onclick=()=>change(shots.length-1);
-  const bar=document.createElement('div');bar.className='scene-tools';bar.innerHTML='<button aria-label="Plan précédent">↑</button><button aria-label="Plan suivant">↓</button><button>Archiver</button>';stage.after(bar);
-  bar.children[0].onclick=()=>change(index-1);bar.children[1].onclick=()=>change(index+1);bar.children[2].onclick=()=>personalAction('archives',key+'/'+index);
-  let touchY=null, suppressClick=false, wheelEnd=0;
-  stage.addEventListener('pointerdown',e=>{touchY=e.clientY;suppressClick=false;});
-  stage.addEventListener('pointerup',e=>{if(touchY!==null && Math.abs(e.clientY-touchY)>25){suppressClick=true;change(index+Math.sign(touchY-e.clientY));}touchY=null;});
-  stage.addEventListener('pointercancel',()=>{touchY=null;});
-  stage.addEventListener('click',e=>{if(suppressClick){e.stopImmediatePropagation();suppressClick=false;}},true);
+  let drag = null, suppressClick = false, wheelEnd = 0;
+  stage.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    drag = {id:event.pointerId, y:event.clientY, start:index, position:index, moved:false};
+    suppressClick = false;
+  });
+  stage.addEventListener('pointermove', event => {
+    if (drag?.id !== event.pointerId) return;
+    const dy = drag.y - event.clientY;
+    if (!drag.moved && Math.abs(dy) < 5) return;
+    if (!drag.moved) {
+      stage.setPointerCapture(event.pointerId);
+      stage.classList.add('dragging');
+      drag.moved = true;
+    }
+    drag.position = clamp(drag.start + dy / (stage.clientHeight * 130 / 428));
+    paint(drag.position);
+  });
+  function finish(event, cancelled) {
+    if (drag?.id !== event.pointerId) return;
+    const gesture = drag;
+    drag = null;
+    if (!gesture.moved) return;
+    suppressClick = true;
+    stage.classList.remove('dragging');
+    change(cancelled ? gesture.start : Math.round(gesture.position));
+  }
+  stage.addEventListener('pointerup', event => finish(event, false));
+  stage.addEventListener('pointercancel', event => finish(event, true));
+  stage.addEventListener('lostpointercapture', event => finish(event, true));
+  stage.addEventListener('click', event => {
+    if (suppressClick && event.detail) { event.stopImmediatePropagation(); suppressClick = false; }
+  }, true);
   stage.addEventListener('wheel',e=>{e.preventDefault();const now=performance.now();if(now>wheelEnd && Math.abs(e.deltaY)>1)change(index+Math.sign(e.deltaY));wheelEnd=now+120;},{passive:false});
   const keyboard=e=>{if(app.querySelector('dialog[open]'))return;const target={ArrowUp:index-1,ArrowDown:index+1,Home:0,End:shots.length-1}[e.key];if(target!==undefined){e.preventDefault();change(target);}};
   window.addEventListener('keydown',keyboard);cleanup=()=>window.removeEventListener('keydown',keyboard);change(index);
@@ -119,10 +156,16 @@ const button=(text,fn,parent)=>{const b=document.createElement('button');b.textC
 const element=(tag,cls,parent)=>{const e=document.createElement(tag);e.className=cls;parent.append(e);return e;};
 function notice(message){let e=app.querySelector('.feedback');if(!e){e=element('div','feedback',app);e.setAttribute('role','status');}e.textContent=message;}
 function panel(title,body){view('panel','<h1>'+esc(title)+'</h1>'+body);return app.firstChild;}
+const tabPaths = {
+  accueil: '<path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/>',
+  recherche: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/>',
+  constellation: '<path d="m5 17 6-11 8 9-14 2"/><g fill="currentColor"><circle cx="5" cy="17" r="2"/><circle cx="11" cy="6" r="2"/><circle cx="19" cy="15" r="2"/></g>',
+  profil: '<circle cx="12" cy="7" r="3.5"/><path d="M4 21a8 8 0 0 1 16 0z"/>'
+};
 function menu(active){
   const n=element('nav','dock',app);n.setAttribute('aria-label','Navigation principale');
   for(const [key,label] of [['accueil','Accueil'],['recherche','Recherche'],['constellation','Constellation'],['profil','Profil']]){
-    const a=element('a','',n);a.href='#'+key;a.textContent=label;if(active===key)a.setAttribute('aria-current','page');
+    const a=element('a','',n);a.href='#'+key;a.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24">'+tabPaths[key]+'</svg>';element('span','',a).textContent=label;if(active===key)a.setAttribute('aria-current','page');
   }
   app.firstChild.classList.add('with-dock');
 }
