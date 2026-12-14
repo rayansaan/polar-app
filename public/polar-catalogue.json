@@ -1,0 +1,62 @@
+{
+  "dune": {
+    "name": "Dune : Part One",
+    "year": 2021,
+    "duration": "2h35",
+    "cover": "dune",
+    "photo": "Greig Fraser",
+    "synopsis": "Paul Atréides rejoint Arrakis avec sa famille. Sur cette planète désertique, l’épice attire les convoitises et le pouvoir change de mains.",
+    "scenes": [
+      [
+        "Le relief",
+        "",
+        "Les lignes de profondeur guident le regard vers l’arrière-plan."
+      ],
+      [
+        "La maison Atréides",
+        "",
+        "Le duc occupe le centre du cadre. La disposition des silhouettes derrière lui donne au groupe son unité."
+      ],
+      [
+        "La focale 35mm",
+        "01:30:45",
+        "L’utilisation d’une focale courte permet d’ancrer le personnage dans son environnement tout en conservant une intimité troublante. Notez la distorsion subtile sur les bords du cadre."
+      ],
+      [
+        "Deux visages",
+        "",
+        "Les deux visages se rapprochent dans un cadre resserré. Le décor passe au second plan."
+      ],
+      [
+        "L’échelle du paysage",
+        "",
+        "Comparez la taille des silhouettes à celle du décor. Leur petitesse donne sa mesure au paysage."
+      ]
+    ]
+  },
+  "blade": {
+    "name": "Blade Runner 2049",
+    "year": 2017,
+    "duration": "2h44",
+    "cover": "blade",
+    "photo": "Roger Deakins",
+    "synopsis": "À Los Angeles, la découverte de l’officier K le conduit sur la piste de Rick Deckard, disparu depuis trente ans.",
+    "scenes": [
+      [
+        "L’arrivée au complexe",
+        "00:14:20",
+        "Observez la place laissée au décor autour du personnage et la façon dont les lignes du cadre orientent le regard."
+      ],
+      [
+        "Face à face",
+        "01:05:12",
+        "La distance entre les figures compte autant que leurs expressions. Suivez les regards dans le plan."
+      ],
+      [
+        "La pluie de cendres",
+        "02:22:05",
+        "Les matières en suspension adoucissent les contours et modifient la perception de la profondeur."
+      ]
+    ]
+  }
+}
